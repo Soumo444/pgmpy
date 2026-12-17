@@ -281,6 +281,18 @@ class TestNETWriter:
         assert writer.net_cpd("tub") == "((0.05 0.95)\n (0.01 0.99))"
         assert writer.net_cpd("xray") == "((0.98 0.02)\n (0.05 0.95))"
 
+    def test_small_probabilities_roundtrip(self, backend):
+        model = DiscreteBayesianNetwork()
+        model.add_node("A")
+        model.add_cpds(TabularCPD("A", 2, [[1e-10], [1 - 1e-10]]))
+
+        restored = NETReader(string=str(NETWriter(model))).read()
+
+        np.testing.assert_array_equal(
+            compat_fns.to_numpy(model.get_cpds("A").get_values()),
+            compat_fns.to_numpy(restored.get_cpds("A").get_values()),
+        )
+
     def test_str(self, writer):
         assert str(writer) == EXPECTED_WRITER_STRING
 
