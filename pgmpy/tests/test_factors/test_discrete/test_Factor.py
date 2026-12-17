@@ -3014,6 +3014,31 @@ class TestTabularCPDMethods:
             ),
         )
 
+    def test_reorder_parents_preserves_state_names(self):
+        cpd = TabularCPD(
+            "grade",
+            2,
+            [[0.1, 0.2, 0.3, 0.4, 0.5, 0.6], [0.9, 0.8, 0.7, 0.6, 0.5, 0.4]],
+            evidence=["intel", "diff"],
+            evidence_card=[3, 2],
+            state_names={
+                "grade": ["pass", "fail"],
+                "intel": ["low", "medium", "high"],
+                "diff": ["easy", "hard"],
+            },
+        )
+        expected = cpd.get_value(grade="pass", intel="high", diff="hard")
+
+        cpd.reorder_parents(["diff", "intel"])
+
+        assert cpd.variables == ["grade", "diff", "intel"]
+        assert cpd.state_names == {
+            "grade": ["pass", "fail"],
+            "intel": ["low", "medium", "high"],
+            "diff": ["easy", "hard"],
+        }
+        assert cpd.get_value(grade="pass", intel="high", diff="hard") == expected
+
     def test_reorder_parents(self):
         new_vals = self.cpd2.reorder_parents(["B", "A", "C"])
         np_test.assert_almost_equal(
